@@ -43,8 +43,11 @@ id_to_description = {item["id"]: (item.get("description") or "") for item in raw
 
 synonym_to_id = {}
 for item in raw_data:
-    for syn in (item.get("synonym") or "").split():
-        syn = syn.strip()
+    raw_syn = (item.get("synonym") or "").strip()
+    if not raw_syn:
+        continue
+    parts = [s.strip() for s in raw_syn.split(",")] if "," in raw_syn else [raw_syn]
+    for syn in parts:
         if syn and syn not in synonym_to_id:
             synonym_to_id[syn] = item["id"]
 
