@@ -1,0 +1,362 @@
+[
+  {
+    "input": "اليوم بروح المستشفى",
+    "must_contain_concepts": ["اليوم", "ذهاب", "مستشفى"],
+    "must_contain_ids": [10357, 5591],
+    "note": "وقت + فعل ذهاب + مكان"
+  },
+  {
+    "input": "انا جوعان ابي اكل",
+    "must_contain_concepts": ["أنا", "جائع", "أريد", "أكل"],
+    "must_contain_ids": [8385, 10786, 5078, 1572],
+    "note": "ضمير + صفة + فعل + فعل"
+  },
+  {
+    "input": "السلام عليكم كيف حالك",
+    "must_contain_concepts": ["سلام", "كيف حالك"],
+    "must_contain_ids": [4857, 5051],
+    "note": "phrase + phrase"
+  },
+  {
+    "input": "صباح الخير اليوم مشغول",
+    "must_contain_concepts": ["صباح الخير", "اليوم", "مشغول"],
+    "must_contain_ids": [4858, 10357, 11310],
+    "note": "phrase + وقت + صفة"
+  },
+  {
+    "input": "ابي شوية ماء من فضلك",
+    "must_contain_concepts": ["أريد", "ماء"],
+    "must_contain_ids": [5078, 9173],
+    "note": "طلب + شيء"
+  },
+  {
+    "input": "وين المستشفى",
+    "must_contain_concepts": ["أين", "مستشفى"],
+    "must_contain_ids": [8426, 5591],
+    "note": "سؤال + مكان"
+  },
+  {
+    "input": "انا مريض ابي دكتور",
+    "must_contain_concepts": ["أنا", "مريض", "طبيب"],
+    "must_contain_ids": [8385, 1323, 9533],
+    "note": "ضمير + صفة + مهنة"
+  },
+  {
+    "input": "ابي دواء للصداع",
+    "must_contain_concepts": ["أريد", "دواء"],
+    "must_contain_ids": [5078, 5521],
+    "note": "طلب + دواء"
+  },
+  {
+    "input": "اليوم روحت المدرسة",
+    "must_contain_concepts": ["اليوم", "مدرسة"],
+    "must_contain_ids": [10357, 5378],
+    "note": "وقت + مكان"
+  },
+  {
+    "input": "ابوي بالبيت",
+    "must_contain_concepts": ["أب", "بيت"],
+    "must_contain_ids": [6103, 4586],
+    "note": "عائلة + مكان"
+  },
+  {
+    "input": "امي تعبانة اليوم",
+    "must_contain_concepts": ["أم", "تعبان", "اليوم"],
+    "must_contain_ids": [6119, 11385, 10357],
+    "note": "عائلة + صفة + وقت"
+  },
+  {
+    "input": "اخوي يشتغل دكتور",
+    "must_contain_concepts": ["أخ", "طبيب"],
+    "must_contain_ids": [6111, 9533],
+    "note": "عائلة + مهنة"
+  },
+  {
+    "input": "بكرة عندي شغل",
+    "must_contain_concepts": ["غد", "عمل"],
+    "must_contain_ids": [8976, 2308],
+    "note": "وقت + عمل"
+  },
+  {
+    "input": "السيارة فوق اليمين",
+    "must_contain_concepts": ["سيارة", "فوق", "يمين"],
+    "must_contain_ids": [6515, 5788, 5777],
+    "note": "شيء + اتجاه + اتجاه"
+  },
+  {
+    "input": "روح يسار بعدين يمين",
+    "must_contain_concepts": ["يسار", "يمين"],
+    "must_contain_ids": [5778, 5777],
+    "note": "اتجاهات"
+  },
+  {
+    "input": "انا سعيد اليوم",
+    "must_contain_concepts": ["أنا", "سعيد", "اليوم"],
+    "must_contain_ids": [8385, 5147, 10357],
+    "note": "ضمير + صفة + وقت"
+  },
+  {
+    "input": "هو حزين بسبب الشغل",
+    "must_contain_concepts": ["هو", "حزين", "عمل"],
+    "must_contain_ids": [9472, 5142, 2308],
+    "note": "ضمير + صفة + سبب"
+  },
+  {
+    "input": "متى الصلاة",
+    "must_contain_concepts": ["متى", "صلاة"],
+    "must_contain_ids": [9204, 8882],
+    "note": "استفهام + دين"
+  },
+  {
+    "input": "نعم شكرا",
+    "must_contain_concepts": ["نعم", "شكر"],
+    "must_contain_ids": [972, 5018],
+    "note": "موافقة + شكر"
+  },
+  {
+    "input": "لا ما ابي",
+    "must_contain_concepts": ["لا", "أريد"],
+    "must_contain_ids": [938, 5078],
+    "note": "نفي + طلب"
+  },
+  {
+    "input": "اليوم الاثنين",
+    "must_contain_concepts": ["اليوم", "الاثنين"],
+    "must_contain_ids": [10357, 9556],
+    "note": "وقت + يوم أسبوع"
+  },
+  {
+    "input": "الاسبوع الجاي بروح الرياض",
+    "must_contain_concepts": ["أسبوع", "الرياض"],
+    "must_contain_ids": [9555, 8365],
+    "note": "وقت + مكان"
+  },
+  {
+    "input": "كيف حالك اليوم",
+    "must_contain_concepts": ["كيف حالك", "اليوم"],
+    "must_contain_ids": [5051, 10357],
+    "note": "phrase + وقت"
+  },
+  {
+    "input": "مساء الخير انا تعبان",
+    "must_contain_concepts": ["مساء الخير", "أنا", "تعبان"],
+    "must_contain_ids": [4863, 8385, 11385],
+    "note": "phrase + ضمير + صفة"
+  },
+  {
+    "input": "ابي اتصل بابوي",
+    "must_contain_concepts": ["أريد", "أب"],
+    "must_contain_ids": [5078, 6103],
+    "note": "طلب + عائلة"
+  },
+  {
+    "input": "وش اسمك وين تشتغل",
+    "must_contain_concepts": ["اسم", "أين", "عمل"],
+    "must_contain_ids": [8426, 2308],
+    "note": "أسئلة متعددة"
+  },
+  {
+    "input": "بروح السوق اشتري اكل",
+    "must_contain_concepts": ["ذهاب", "أكل"],
+    "must_contain_ids": [1572],
+    "note": "فعل + مكان + فعل"
+  },
+  {
+    "input": "الهاتف فوق الطاولة",
+    "must_contain_concepts": ["هاتف", "فوق"],
+    "must_contain_ids": [4676, 5788],
+    "note": "شيء + اتجاه"
+  },
+  {
+    "input": "نادي الهلال فاز اليوم",
+    "must_contain_concepts": ["نادي الهلال", "اليوم"],
+    "must_contain_ids": [5629, 10357],
+    "note": "phrase رياضة + وقت"
+  },
+  {
+    "input": "احمر وازرق وابيض",
+    "must_contain_concepts": ["أحمر", "أزرق", "أبيض"],
+    "must_contain_ids": [5863, 5865, 5862],
+    "note": "ألوان متعددة"
+  },
+  {
+    "input": "السبت عطلة",
+    "must_contain_concepts": ["السبت"],
+    "must_contain_ids": [9562],
+    "note": "يوم + حالة"
+  },
+  {
+    "input": "ابي اروح البيت بسرعة",
+    "must_contain_concepts": ["أريد", "بيت"],
+    "must_contain_ids": [5078, 4586],
+    "note": "رغبة + مكان"
+  },
+  {
+    "input": "امس كنت بالمستشفى",
+    "must_contain_concepts": ["أمس", "مستشفى"],
+    "must_contain_ids": [9567, 5591],
+    "note": "وقت ماضي + مكان"
+  },
+  {
+    "input": "انا اكل والدكتور يشوف",
+    "must_contain_concepts": ["أنا", "أكل", "طبيب"],
+    "must_contain_ids": [8385, 1572, 9533],
+    "note": "جملة مركبة"
+  },
+  {
+    "input": "اخوي وأختي بالمدرسة",
+    "must_contain_concepts": ["أخ", "أخت", "مدرسة"],
+    "must_contain_ids": [6111, 6112, 5378],
+    "note": "عائلة + مكان"
+  },
+  {
+    "input": "ابي ساعة ونص اوصل",
+    "must_contain_concepts": ["ساعة"],
+    "must_contain_ids": [9576],
+    "note": "وقت"
+  },
+  {
+    "input": "السيارة الحمراء على اليمين",
+    "must_contain_concepts": ["سيارة", "أحمر", "يمين"],
+    "must_contain_ids": [6515, 5863, 5777],
+    "note": "شيء + لون + اتجاه"
+  },
+  {
+    "input": "من فضلك ماء بارد",
+    "must_contain_concepts": ["ماء"],
+    "must_contain_ids": [9173],
+    "note": "طلب مؤدب"
+  },
+  {
+    "input": "اليوم الجمعة",
+    "must_contain_concepts": ["اليوم", "الجمعة"],
+    "must_contain_ids": [10357, 9560],
+    "note": "وقت + يوم"
+  },
+  {
+    "input": "انا ما اعرف اين البيت",
+    "must_contain_concepts": ["أنا", "أين", "بيت"],
+    "must_contain_ids": [8385, 8426, 4586],
+    "note": "ضمير + استفهام + مكان"
+  },
+  {
+    "input": "ابوي يشتغل سائق",
+    "must_contain_concepts": ["أب", "سائق"],
+    "must_contain_ids": [6103, 9524],
+    "note": "عائلة + مهنة"
+  },
+  {
+    "input": "عندي اجتماع الساعة ثلاثة",
+    "must_contain_concepts": ["ساعة"],
+    "must_contain_ids": [9576],
+    "note": "وقت محدد"
+  },
+  {
+    "input": "الطقس حار اليوم",
+    "must_contain_concepts": ["اليوم"],
+    "must_contain_ids": [10357],
+    "note": "وصف + وقت"
+  },
+  {
+    "input": "روح يمين بعدين شوف الباب",
+    "must_contain_concepts": ["يمين", "باب"],
+    "must_contain_ids": [5777, 4580],
+    "note": "اتجاه + شيء"
+  },
+  {
+    "input": "ابي اروح الصلاة",
+    "must_contain_concepts": ["أريد", "صلاة"],
+    "must_contain_ids": [5078, 8882],
+    "note": "رغبة + دين"
+  },
+  {
+    "input": "اليوم بروح اتابع المبارة الهلال",
+    "must_contain_concepts": ["اليوم", "نادي الهلال"],
+    "must_contain_ids": [10357, 5629],
+    "note": "وقت + رياضة"
+  },
+  {
+    "input": "السلام عليكم اليوم بروح المستشفى بعد صلاة الظهر",
+    "must_contain_concepts": ["سلام", "اليوم", "مستشفى", "صلاة"],
+    "must_contain_ids": [4857, 10357, 5591, 8882],
+    "note": "جملة طويلة مركبة"
+  },
+  {
+    "input": "انا حزين لأن ابوي مريض",
+    "must_contain_concepts": ["أنا", "حزين", "أب", "مريض"],
+    "must_contain_ids": [8385, 5142, 6103, 1323],
+    "note": "جملة سببية"
+  },
+  {
+    "input": "بكرة نروح نادي الاتحاد",
+    "must_contain_concepts": ["غد", "نادي الاتحاد"],
+    "must_contain_ids": [8976, 5610],
+    "note": "وقت + رياضة"
+  },
+  {
+    "input": "شكرا ما قصرت",
+    "must_contain_concepts": ["شكر"],
+    "must_contain_ids": [5018],
+    "note": "شكر عامية"
+  },
+  {
+    "input": "ماذا تريد تاكل",
+    "must_contain_concepts": ["ماذا", "أكل"],
+    "must_contain_ids": [9174, 1572],
+    "note": "استفهام + فعل"
+  },
+  {
+    "input": "صباح الخير كيف حالك اليوم",
+    "must_contain_concepts": ["صباح الخير", "كيف حالك", "اليوم"],
+    "must_contain_ids": [4858, 5051, 10357],
+    "note": "phrase + phrase + وقت"
+  },
+  {
+    "input": "هاتفي ما يشتغل",
+    "must_contain_concepts": ["هاتف"],
+    "must_contain_ids": [4676],
+    "note": "شيء + حالة"
+  },
+  {
+    "input": "ابي اسوي عمل بكرة",
+    "must_contain_concepts": ["عمل", "غد"],
+    "must_contain_ids": [2308, 8976],
+    "note": "عمل + وقت"
+  },
+  {
+    "input": "وين ابوي",
+    "must_contain_concepts": ["أين", "أب"],
+    "must_contain_ids": [8426, 6103],
+    "note": "استفهام + عائلة"
+  },
+  {
+    "input": "الطريق يمين بعد الباب",
+    "must_contain_concepts": ["يمين", "باب"],
+    "must_contain_ids": [5777, 4580],
+    "note": "اتجاه + مكان"
+  },
+  {
+    "input": "انا ابي ماء واكل",
+    "must_contain_concepts": ["أنا", "أريد", "ماء", "أكل"],
+    "must_contain_ids": [8385, 5078, 9173, 1572],
+    "note": "طلبات متعددة"
+  },
+  {
+    "input": "هو مشغول بالعمل اليوم",
+    "must_contain_concepts": ["هو", "مشغول", "عمل", "اليوم"],
+    "must_contain_ids": [9472, 11310, 2308, 10357],
+    "note": "ضمير + صفة + عمل + وقت"
+  },
+  {
+    "input": "متى ترجع من المدرسة",
+    "must_contain_concepts": ["متى", "مدرسة"],
+    "must_contain_ids": [9204, 5378],
+    "note": "استفهام + مكان"
+  },
+  {
+    "input": "اشتري سيارة حمراء",
+    "must_contain_concepts": ["سيارة", "أحمر"],
+    "must_contain_ids": [6515, 5863],
+    "note": "فعل + شيء + لون"
+  }
+]

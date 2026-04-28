@@ -6,6 +6,10 @@ Run: python app.py
 Open: http://localhost:5000
 """
 
+import sys
+sys.stdout.reconfigure(encoding='utf-8')
+sys.stderr.reconfigure(encoding='utf-8')
+
 from flask import Flask, request, jsonify, send_file, render_template
 import os
 import tempfile
@@ -20,8 +24,8 @@ from search import translate_sentence, id_to_path
 # =========================
 # CONFIG
 # =========================
-os.environ["PATH"] += r";C:\Users\oscar\Desktop\ffmpeg-8.1-essentials_build\bin"
-FFMPEG         = r"C:\Users\oscar\Desktop\ffmpeg-8.1-essentials_build\bin\ffmpeg.exe"
+os.environ["PATH"] += r";C:\Users\salem\Desktop\ffmpeg-8.1-essentials_build\bin"
+FFMPEG         = r"C:\Users\salem\Desktop\ffmpeg-8.1-essentials_build\bin\ffmpeg.exe"
 OUTPUT_VIDEO   = "output.mp4"
 RECORD_SECONDS = 5
 SAMPLE_RATE    = 16000
