@@ -12,10 +12,13 @@ export default function Translator() {
   const [input, setInput]         = useState('');
   const [loading, setLoading]     = useState(false);
   const [recording, setRecording] = useState(false);
-  const [activeVideo, setActiveVideo] = useState(null);
+  const [activeVideos, setActiveVideos] = useState([]);
+  const [currentVideoIndex, setCurrentVideoIndex] = useState(0);
+  const [videoTs, setVideoTs] = useState(0);
   const chatRef  = useRef(null);
   const inputRef = useRef(null);
   const textareaRef = useRef(null);
+  const videoRef = useRef(null); // ✅ reference للفيديو
 
   useEffect(() => {
     if (chatRef.current) chatRef.current.scrollTop = chatRef.current.scrollHeight;
@@ -48,9 +51,22 @@ export default function Translator() {
       if (!res.ok) {
         setMessages(prev => [...prev, { role: 'bot', error: data.error || 'حدث خطأ', time: now(), id: Date.now() }]);
       } else {
-        const botMsg = { role: 'bot', matched: data.matched, notFound: data.not_found || [], videoUrl: data.video_url, time: now(), id: Date.now() };
+        const botMsg = { 
+          role: 'bot', 
+          matched: data.matched, 
+          notFound: data.not_found || [], 
+          videoUrls: data.video_urls || [], // ✅ قائمة الفيديوهات
+          time: now(), 
+          id: Date.now() 
+        };
         setMessages(prev => [...prev, botMsg]);
-        if (data.video_url) setActiveVideo(`${data.video_url}?t=${Date.now()}`);
+        
+        // ✅ تشغيل الفيديوهات
+        if (data.video_urls && data.video_urls.length > 0) {
+          setActiveVideos(data.video_urls);
+          setCurrentVideoIndex(0);
+          setVideoTs(Date.now());
+        }
       }
     } catch {
       setMessages(prev => [...prev, { role: 'bot', error: 'تعذر الاتصال بالسيرفر', time: now(), id: Date.now() }]);
@@ -76,6 +92,19 @@ export default function Translator() {
       setMessages(prev => [...prev, { role: 'bot', error: 'خطأ في التسجيل', time: now(), id: Date.now() }]);
     }
     setRecording(false);
+  }
+
+  // ✅ لما يخلص الفيديو، شغّل اللي بعده
+  function handleVideoEnded() {
+    if (currentVideoIndex < activeVideos.length - 1) {
+      setCurrentVideoIndex(prev => prev + 1);
+    }
+  }
+
+  // ✅ عرض فيديوهات رسالة معينة
+  function playMessageVideos(videoUrls) {
+    setActiveVideos(videoUrls);
+    setCurrentVideoIndex(0);
   }
 
   return (
@@ -113,12 +142,12 @@ export default function Translator() {
                         </div>
                       </>
                     )}
-                    {msg.videoUrl && (
+                    {msg.videoUrls && msg.videoUrls.length > 0 && (
                       <button
                         className="tr-play-btn"
-                        onClick={() => setActiveVideo(`${msg.videoUrl}?t=${Date.now()}`)}
+                        onClick={() => playMessageVideos(msg.videoUrls)}
                       >
-                        ▶ عرض الفيديو
+                        ▶ عرض الفيديو ({msg.videoUrls.length} مقطع)
                       </button>
                     )}
                   </div>
@@ -175,22 +204,24 @@ export default function Translator() {
       <div className="tr-video-panel">
         <div className="tr-video-header">
           <span className="tr-video-title">الفيديو</span>
-          {activeVideo && (
+          {activeVideos.length > 0 && (
             <span className="tr-video-badge">
               <span className="badge-dot" style={{ background: 'var(--success)' }} />
-              جاهز
+              {currentVideoIndex + 1} / {activeVideos.length}
             </span>
           )}
         </div>
         <div className="tr-video-body">
-          {activeVideo ? (
+          {activeVideos.length > 0 ? (
             <video
-              key={activeVideo}
-              src={activeVideo}
+              ref={videoRef}
+              key={activeVideos[currentVideoIndex]} // ✅ يعيد تحميل الفيديو عند التغيير
+              src={`${activeVideos[currentVideoIndex]}?t=${videoTs}`}
               autoPlay
               controls
               playsInline
               className="tr-video"
+              onEnded={handleVideoEnded} // ✅ لما يخلص، شغّل اللي بعده
             />
           ) : (
             <div className="tr-video-placeholder">

@@ -40,7 +40,7 @@ whisper_model = whisper.load_model("small")
 print("Whisper ready.")
 
 # =========================
-# Merge Videos
+# Merge Videos (للحالات اللي تحتاج دمج)
 # =========================
 def merge_videos(ids):
     video_paths = []
@@ -109,15 +109,17 @@ def chat():
     ids     = [r["id"]   for r in results]
     matched = [r["word"] for r in results]
 
-    output = merge_videos(ids)
-    if not output:
-        return jsonify({"error": "video merge failed"}), 500
+    # ✅ بدل الدمج، نرسل قائمة URLs للفيديوهات
+    video_urls = []
+    for vid_id in ids:
+        video_urls.append(f"/video/{vid_id}")
 
     return jsonify({
-        "matched":   matched,
-        "ids":       ids,
-        "not_found": not_found,
-        "video_url": "/video"
+        "matched":    matched,
+        "ids":        ids,
+        "not_found":  not_found,
+        "video_urls": video_urls,  # ✅ قائمة الفيديوهات
+        "video_url":  video_urls[0] if video_urls else None  # للتوافق مع الكود القديم
     })
 
 @app.route("/voice", methods=["POST"])
@@ -141,9 +143,18 @@ def voice():
 
 @app.route("/video")
 def video():
+    """Route القديم - للتوافق"""
     if not os.path.exists(OUTPUT_VIDEO):
         return jsonify({"error": "no video"}), 404
     return send_file(OUTPUT_VIDEO, mimetype="video/mp4")
+
+@app.route("/video/<int:video_id>")
+def get_video(video_id):
+    """✅ Route جديد - يرجع فيديو واحد حسب الـ ID"""
+    path = id_to_path.get(video_id)
+    if not path or not os.path.exists(path):
+        return jsonify({"error": f"video not found for id {video_id}"}), 404
+    return send_file(path, mimetype="video/mp4")
 
 if __name__ == "__main__":
     app.run(debug=False, port=5000)
