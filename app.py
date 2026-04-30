@@ -10,8 +10,9 @@ import sys
 sys.stdout.reconfigure(encoding='utf-8')
 sys.stderr.reconfigure(encoding='utf-8')
 
-from flask import Flask, request, jsonify, send_file, render_template
+from flask import Flask, request, jsonify, send_file, render_template, Response, stream_with_context
 import os
+import json
 import tempfile
 import shutil
 import subprocess
@@ -19,7 +20,7 @@ import whisper
 import sounddevice as sd
 import scipy.io.wavfile as wav
 
-from search import translate_sentence, id_to_path
+from search import translate_sentence, translate_sentence_streaming, id_to_path
 
 # =========================
 # CONFIG
@@ -150,11 +151,35 @@ def video():
 
 @app.route("/video/<int:video_id>")
 def get_video(video_id):
-    """✅ Route جديد - يرجع فيديو واحد حسب الـ ID"""
     path = id_to_path.get(video_id)
     if not path or not os.path.exists(path):
         return jsonify({"error": f"video not found for id {video_id}"}), 404
     return send_file(path, mimetype="video/mp4")
+
+@app.route("/metadata")
+def metadata():
+    with open("sshi_metadata_try1.json", "r", encoding="utf-8") as f:
+        return jsonify(json.load(f))
+
+@app.route("/chat_stream", methods=["POST"])
+def chat_stream():
+    body = request.get_json()
+    text = (body.get("text") or "").strip()
+    if not text:
+        return jsonify({"error": "empty input"}), 400
+
+    def generate():
+        try:
+            for event in translate_sentence_streaming(text):
+                yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
+        except Exception as e:
+            yield f"data: {json.dumps({'type': 'error', 'message': str(e)})}\n\n"
+
+    return Response(
+        stream_with_context(generate()),
+        mimetype="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
+    )
 
 if __name__ == "__main__":
     app.run(debug=False, port=5000)

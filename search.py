@@ -554,6 +554,87 @@ def translate_sentence(sentence: str):
     return results, not_found
 
 # =========================
+# 11) Streaming Pipeline
+# =========================
+def _process_gap_streaming(gap_tokens: list, sentence: str):
+    """Generator: yields events for each word in a gap batch."""
+    gap_str      = " ".join(gap_tokens)
+    word_entries = deepseek_synonyms(gap_str)
+
+    for entry in word_entries:
+        original   = entry.get("original", "")
+        candidates = entry.get("fusha", [])
+        label      = candidates[0] if candidates else original
+
+        cached = get_from_cache(original)
+        if cached:
+            yield {"type": "word", "id": cached["id"], "word": cached["word"],
+                   "label": original, "candidates": candidates,
+                   "video_url": f"/video/{cached['id']}"}
+            continue
+
+        if entry.get("is_name"):
+            for letter in entry.get("letters", []):
+                cid = LETTER_IDS.get(letter)
+                if not cid:
+                    cid, _ = exact_search(letter)
+                if cid:
+                    yield {"type": "word", "id": cid,
+                           "word": id_to_word.get(cid, letter),
+                           "label": letter, "candidates": [],
+                           "video_url": f"/video/{cid}"}
+            continue
+
+        found_number = False
+        for c in candidates:
+            if c in NUMBER_IDS:
+                rid = NUMBER_IDS[c]
+                add_to_cache(original, rid, c)
+                yield {"type": "word", "id": rid, "word": c, "label": c,
+                       "candidates": candidates, "video_url": f"/video/{rid}"}
+                found_number = True
+                break
+
+        if not found_number:
+            result = search_word(original, candidates, sentence)
+            if result:
+                yield {"type": "word", "id": result["id"], "word": result["word"],
+                       "label": label, "candidates": candidates,
+                       "video_url": f"/video/{result['id']}"}
+            else:
+                yield {"type": "not_found", "word": original}
+
+
+def translate_sentence_streaming(sentence: str):
+    """Generator: yields SSE-ready dicts as each word is translated."""
+    print(f"\n[Stream] Translating: '{sentence}'")
+
+    tokens    = sentence.split()
+    n         = len(tokens)
+    phrase_at = phrase_match_spans(sentence)
+    gap_buf   = []
+
+    i = 0
+    while i < n:
+        if i in phrase_at:
+            if gap_buf:
+                yield from _process_gap_streaming(gap_buf, sentence)
+                gap_buf = []
+            end, cid, cword = phrase_at[i]
+            print(f"  ✓ phrase stream: '{cword}' (ID {cid})")
+            yield {"type": "word", "id": cid, "word": cword, "label": cword, "candidates": [cword], "video_url": f"/video/{cid}"}
+            i = end
+        else:
+            gap_buf.append(tokens[i])
+            i += 1
+
+    if gap_buf:
+        yield from _process_gap_streaming(gap_buf, sentence)
+
+    yield {"type": "done"}
+
+
+# =========================
 # تحميل الكاش عند بداية البرنامج
 # =========================
 load_cache()

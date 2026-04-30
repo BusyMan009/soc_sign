@@ -137,6 +137,23 @@
 }
 .tr-play-btn:hover { background: rgba(194,163,120,0.2); border-color: var(--accent); transform: scale(1.03); }
 
+.tr-streaming-badge {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 3px 10px;
+  background: rgba(194,163,120,0.12);
+  border: 1px solid rgba(194,163,120,0.3);
+  border-radius: 99px;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.5; }
+}
+
 /* ── Typing indicator ── */
 .tr-typing {
   display: flex;
@@ -288,6 +305,14 @@
 }
 .tr-video-placeholder p { font-size: 13px; line-height: 1.8; max-width: 200px; }
 
+.tr-video::-webkit-media-controls {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.tr-video:hover::-webkit-media-controls {
+  opacity: 1;
+}
 /* ── Responsive ── */
 @media (max-width: 900px) {
   .tr-layout { grid-template-columns: 1fr; }

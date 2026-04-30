@@ -8,21 +8,71 @@ function now() {
 }
 
 export default function Translator() {
-  const [messages, setMessages]   = useState([]);
-  const [input, setInput]         = useState('');
-  const [loading, setLoading]     = useState(false);
-  const [recording, setRecording] = useState(false);
-  const [activeVideos, setActiveVideos] = useState([]);
-  const [currentVideoIndex, setCurrentVideoIndex] = useState(0);
-  const [videoTs, setVideoTs] = useState(0);
-  const chatRef  = useRef(null);
-  const inputRef = useRef(null);
+  const [messages, setMessages]       = useState([]);
+  const [input, setInput]             = useState('');
+  const [loading, setLoading]         = useState(false);
+  const [recording, setRecording]     = useState(false);
+  const [videoQueue, setVideoQueue]   = useState([]);
+  const [currentIndex, setCurrentIndex] = useState(0); // ✅ index الفيديو الحالي
+  const [videoEnded, setVideoEnded]   = useState(false); // ✅ هل الفيديو خلص؟
+  const chatRef     = useRef(null);
+  const inputRef    = useRef(null);
   const textareaRef = useRef(null);
-  const videoRef = useRef(null); // ✅ reference للفيديو
+  const videoRef    = useRef(null);
 
   useEffect(() => {
     if (chatRef.current) chatRef.current.scrollTop = chatRef.current.scrollHeight;
   }, [messages, loading]);
+
+  // ✅ Preload الفيديو التالي في الخلفية
+  useEffect(() => {
+    if (videoQueue.length > currentIndex + 1) {
+      const nextVideo = videoQueue[currentIndex + 1];
+      // تحميل مسبق للفيديو التالي
+      const preloadLink = document.createElement('link');
+      preloadLink.rel = 'preload';
+      preloadLink.as = 'video';
+      preloadLink.href = `${nextVideo.url}?v=${nextVideo.id}`;
+      document.head.appendChild(preloadLink);
+      
+      return () => {
+        document.head.removeChild(preloadLink);
+      };
+    }
+  }, [currentIndex, videoQueue]);
+
+  // ✅ لما يجي فيديو جديد والفيديو الحالي خلص، شغّل الجديد
+  useEffect(() => {
+    if (videoEnded && currentIndex < videoQueue.length - 1) {
+      const nextIndex = currentIndex + 1;
+      const nextVideo = videoQueue[nextIndex];
+      
+      if (videoRef.current && nextVideo) {
+        // ✅ إعادة تعيين flag
+        videoRef.current.switchingStarted = false;
+        
+        // ✅ نغير الـ src مباشرة بدون إعادة تحميل العنصر
+        videoRef.current.src = `${nextVideo.url}?v=${nextVideo.id}`;
+        videoRef.current.load();
+        
+        // ✅ نبدأ التشغيل فوراً بدون انتظار
+        const playPromise = videoRef.current.play();
+        if (playPromise !== undefined) {
+          playPromise.catch(err => console.log('Play error:', err));
+        }
+      }
+      
+      setCurrentIndex(nextIndex);
+      setVideoEnded(false);
+    }
+  }, [videoQueue, videoEnded, currentIndex]);
+
+  // ✅ لما يجي أول فيديو، ابدأ من الصفر
+  useEffect(() => {
+    if (videoQueue.length > 0 && currentIndex === 0 && !videoEnded) {
+      // أول فيديو جاهز
+    }
+  }, [videoQueue.length]);
 
   function autoResize(e) {
     e.target.style.height = 'auto';
@@ -34,42 +84,87 @@ export default function Translator() {
     if (!text || loading) return;
 
     setInput('');
-    if (textareaRef.current) { textareaRef.current.style.height = 'auto'; }
+    if (textareaRef.current) textareaRef.current.style.height = 'auto';
     setLoading(true);
 
-    const userMsg = { role: 'user', text, time: now(), id: Date.now() };
-    setMessages(prev => [...prev, userMsg]);
+    // ✅ إعادة تعيين الـ queue والـ index
+    setVideoQueue([]);
+    setCurrentIndex(0);
+    setVideoEnded(false);
+
+    setMessages(prev => [...prev, { role: 'user', text, time: now(), id: Date.now() }]);
+
+    const botMsgId = Date.now() + 1;
+    setMessages(prev => [...prev, {
+      role: 'bot', matched: [], notFound: [], videoUrls: [],
+      time: now(), id: botMsgId, streaming: true
+    }]);
 
     try {
-      const res  = await fetch(`${FLASK}/chat`, {
+      const response = await fetch(`${FLASK}/chat_stream`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text }),
       });
-      const data = await res.json();
 
-      if (!res.ok) {
-        setMessages(prev => [...prev, { role: 'bot', error: data.error || 'حدث خطأ', time: now(), id: Date.now() }]);
-      } else {
-        const botMsg = { 
-          role: 'bot', 
-          matched: data.matched, 
-          notFound: data.not_found || [], 
-          videoUrls: data.video_urls || [], // ✅ قائمة الفيديوهات
-          time: now(), 
-          id: Date.now() 
-        };
-        setMessages(prev => [...prev, botMsg]);
-        
-        // ✅ تشغيل الفيديوهات
-        if (data.video_urls && data.video_urls.length > 0) {
-          setActiveVideos(data.video_urls);
-          setCurrentVideoIndex(0);
-          setVideoTs(Date.now());
+      const reader  = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n\n');
+        buffer = lines.pop() || '';
+
+        for (const line of lines) {
+          if (!line.trim() || !line.startsWith('data: ')) continue;
+          const data = JSON.parse(line.substring(6));
+
+          if (data.type === 'word') {
+            setMessages(prev => prev.map(msg =>
+              msg.id === botMsgId
+                ? { ...msg, matched: [...msg.matched, data.word], videoUrls: [...msg.videoUrls, data.video_url] }
+                : msg
+            ));
+            setVideoQueue(prev => [...prev, {
+              url: data.video_url,
+              word: data.word,
+              id: `${data.id}-${Date.now()}`
+            }]);
+
+          } else if (data.type === 'not_found') {
+            setMessages(prev => prev.map(msg =>
+              msg.id === botMsgId
+                ? { ...msg, notFound: [...msg.notFound, data.word] }
+                : msg
+            ));
+
+          } else if (data.type === 'done') {
+            setMessages(prev => prev.map(msg =>
+              msg.id === botMsgId ? { ...msg, streaming: false } : msg
+            ));
+            break;
+
+          } else if (data.type === 'error') {
+            setMessages(prev => prev.map(msg =>
+              msg.id === botMsgId
+                ? { role: 'bot', error: data.message, time: now(), id: botMsgId }
+                : msg
+            ));
+            break;
+          }
         }
       }
+
     } catch {
-      setMessages(prev => [...prev, { role: 'bot', error: 'تعذر الاتصال بالسيرفر', time: now(), id: Date.now() }]);
+      setMessages(prev => prev.map(msg =>
+        msg.id === botMsgId
+          ? { role: 'bot', error: 'تعذر الاتصال بالسيرفر', time: now(), id: botMsgId }
+          : msg
+      ));
     }
 
     setLoading(false);
@@ -94,18 +189,40 @@ export default function Translator() {
     setRecording(false);
   }
 
-  // ✅ لما يخلص الفيديو، شغّل اللي بعده
+  // ✅ لما يخلص الفيديو، وقّفه على آخر frame (ما نحذفه)
   function handleVideoEnded() {
-    if (currentVideoIndex < activeVideos.length - 1) {
-      setCurrentVideoIndex(prev => prev + 1);
+    setVideoEnded(true);
+  }
+
+  // ✅ تتبع الوقت - نبدأ الفيديو التالي قبل النهاية بـ 150ms
+  function handleTimeUpdate(e) {
+    const video = e.target;
+    if (!video.duration || videoEnded) return;
+    
+    const timeRemaining = video.duration - video.currentTime;
+    
+    // لو باقي 150ms والفيديو التالي جاهز
+    if (timeRemaining < 0.15 && timeRemaining > 0 && currentIndex < videoQueue.length - 1) {
+      // نبدأ التحضير للفيديو التالي
+      if (!video.switchingStarted) {
+        video.switchingStarted = true;
+        setVideoEnded(true);
+      }
     }
   }
 
-  // ✅ عرض فيديوهات رسالة معينة
   function playMessageVideos(videoUrls) {
-    setActiveVideos(videoUrls);
-    setCurrentVideoIndex(0);
+    setVideoQueue(videoUrls.map((url, idx) => ({
+      url,
+      word: `كلمة ${idx + 1}`,
+      id: `replay-${idx}-${Date.now()}`
+    })));
+    setCurrentIndex(0);
+    setVideoEnded(false);
   }
+
+  const currentVideo    = videoQueue[currentIndex];
+  const currentVideoUrl = currentVideo ? `${currentVideo.url}?v=${currentVideo.id}` : null;
 
   return (
     <div className="tr-layout">
@@ -130,24 +247,35 @@ export default function Translator() {
                   <div className="tr-bubble tr-bubble--error">⚠️ {msg.error}</div>
                 ) : (
                   <div className="tr-bubble tr-bubble--bot">
-                    <div className="tr-result-label">الكلمات المترجمة</div>
-                    <div className="tr-tags">
-                      {msg.matched?.map(w => <span key={w} className="tag">{w}</span>)}
-                    </div>
-                    {msg.notFound?.length > 0 && (
+                    {msg.streaming && (
+                      <div className="tr-streaming-badge">⚡ جاري الترجمة...</div>
+                    )}
+                    {msg.matched && msg.matched.length > 0 && (
                       <>
-                        <div className="tr-miss-label">لم يُوجد لها مقابل</div>
+                        <div className="tr-result-label">الكلمات المترجمة</div>
                         <div className="tr-tags">
-                          {msg.notFound.map(w => <span key={w} className="tag miss">{w}</span>)}
+                          {msg.matched.map((w, i) => (
+                            <span key={`${w}-${i}`} className="tag">{w}</span>
+                          ))}
                         </div>
                       </>
                     )}
-                    {msg.videoUrls && msg.videoUrls.length > 0 && (
+                    {msg.notFound && msg.notFound.length > 0 && (
+                      <>
+                        <div className="tr-miss-label">لم يُوجد لها مقابل</div>
+                        <div className="tr-tags">
+                          {msg.notFound.map((w, i) => (
+                            <span key={`${w}-${i}`} className="tag miss">{w}</span>
+                          ))}
+                        </div>
+                      </>
+                    )}
+                    {msg.videoUrls && msg.videoUrls.length > 0 && !msg.streaming && (
                       <button
                         className="tr-play-btn"
                         onClick={() => playMessageVideos(msg.videoUrls)}
                       >
-                        ▶ عرض الفيديو ({msg.videoUrls.length} مقطع)
+                        ▶ إعادة التشغيل ({msg.videoUrls.length} مقطع)
                       </button>
                     )}
                   </div>
@@ -157,15 +285,6 @@ export default function Translator() {
               {msg.role === 'user' && <div className="tr-avatar tr-avatar--user">أ</div>}
             </div>
           ))}
-
-          {loading && (
-            <div className="tr-msg tr-msg--bot">
-              <div className="tr-avatar">🤟</div>
-              <div className="tr-bubble tr-bubble--bot tr-typing">
-                <span className="dot" /><span className="dot" /><span className="dot" />
-              </div>
-            </div>
-          )}
         </div>
 
         {/* ── Input bar ── */}
@@ -204,24 +323,28 @@ export default function Translator() {
       <div className="tr-video-panel">
         <div className="tr-video-header">
           <span className="tr-video-title">الفيديو</span>
-          {activeVideos.length > 0 && (
+          {videoQueue.length > 0 && (
             <span className="tr-video-badge">
-              <span className="badge-dot" style={{ background: 'var(--success)' }} />
-              {currentVideoIndex + 1} / {activeVideos.length}
+              <span className="badge-dot" style={{ background: videoEnded ? 'orange' : 'var(--success)' }} />
+              {currentIndex + 1} / {videoQueue.length}
+              {videoEnded && ' (في الانتظار...)'}
             </span>
           )}
         </div>
         <div className="tr-video-body">
-          {activeVideos.length > 0 ? (
+          {currentVideoUrl ? (
             <video
               ref={videoRef}
-              key={activeVideos[currentVideoIndex]} // ✅ يعيد تحميل الفيديو عند التغيير
-              src={`${activeVideos[currentVideoIndex]}?t=${videoTs}`}
+              src={currentVideoUrl}
               autoPlay
               controls
+              controlsList="nodownload nofullscreen noremoteplayback" 
+              disablePictureInPicture
               playsInline
               className="tr-video"
-              onEnded={handleVideoEnded} // ✅ لما يخلص، شغّل اللي بعده
+              onEnded={handleVideoEnded}
+              onTimeUpdate={handleTimeUpdate}
+              style={{ background: '#000' }}
             />
           ) : (
             <div className="tr-video-placeholder">
